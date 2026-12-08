@@ -115,8 +115,7 @@ theorem kyFan_orthonormal_le {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsHermitia
     have hS_card : (S.card : ℝ) = (r : ℝ) := by
       have hcard : S.card = r := by
         have hbij : S.card = (Finset.univ : Finset (Fin r)).card := by
-          refine Finset.card_bij (fun i _ => ⟨i.val, ?_⟩) ?_ ?_ ?_
-          · exact (Finset.mem_filter.mp ‹_›).2
+          refine Finset.card_bij (fun i hi => ⟨i.val, (Finset.mem_filter.mp hi).2⟩) ?_ ?_ ?_
           · intro _ _; exact Finset.mem_univ _
           · intro a _ b _ h; exact Fin.ext (congrArg Fin.val h)
           · intro b _
@@ -174,9 +173,8 @@ theorem kyFan_orthonormal_le {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsHermitia
 lemma inner_toEuclideanLin_eq_sum (A : Matrix (Fin n) (Fin n) ℝ) (x y : Fin n → ℝ) :
     ⟪WithLp.toLp 2 x, A.toEuclideanLin (WithLp.toLp 2 y)⟫ =
       ∑ i : Fin n, ∑ j : Fin n, x i * A i j * y j := by
-  rw [EuclideanSpace.inner_eq_star_dotProduct]
-  simp only [Matrix.toEuclideanLin_apply, star_trivial, dotProduct, Matrix.mulVec,
-    WithLp.ofLp_toLp]
+  change dotProduct (A *ᵥ y) (star x) = ∑ i : Fin n, ∑ j : Fin n, x i * A i j * y j
+  simp only [star_trivial, dotProduct, Matrix.mulVec]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Finset.sum_mul]
   refine Finset.sum_congr rfl fun j _ => ?_
@@ -185,7 +183,7 @@ lemma inner_toEuclideanLin_eq_sum (A : Matrix (Fin n) (Fin n) ℝ) (x y : Fin n 
 lemma inner_toLp_eq_sum (x y : Fin n → ℝ) :
     ⟪WithLp.toLp 2 x, WithLp.toLp 2 y⟫ = ∑ i : Fin n, x i * y i := by
   rw [EuclideanSpace.inner_eq_star_dotProduct]
-  simp only [star_trivial, dotProduct, WithLp.ofLp_toLp]
+  simp only [star_trivial, dotProduct]
   refine Finset.sum_congr rfl fun i _ => mul_comm _ _
 
 /-- **Ky Fan trace lower bound for pairwise orthogonal nonzero vectors** (exact rational Rayleigh
@@ -270,7 +268,8 @@ lemma even_twiceWienerIndex (G : SimpleGraph (Fin n)) : Even (twiceWienerIndex G
   unfold twiceWienerIndex transmission
   -- Partition Fin n × Fin n into diagonal, upper (i < j), and lower (j < i)
   have h1 : (∑ v : Fin n, ∑ u : Fin n, G.dist v u) =
-      ∑ p : Fin n × Fin n, G.dist p.1 p.2 := (Fintype.sum_prod_type _).symm
+      ∑ p : Fin n × Fin n, G.dist p.1 p.2 :=
+    (Fintype.sum_prod_type (fun p : Fin n × Fin n => G.dist p.1 p.2)).symm
   rw [h1]
   let ltSet : Finset (Fin n × Fin n) := Finset.univ.filter (fun p => p.1 < p.2)
   let gtSet : Finset (Fin n × Fin n) := Finset.univ.filter (fun p => p.2 < p.1)
@@ -348,6 +347,16 @@ lemma distSignlessLaplacian_diag (G : SimpleGraph (Fin n)) (i : Fin n) :
 noncomputable def brouwerRHS (G : SimpleGraph (Fin n)) (r : ℕ) : ℝ :=
   (wienerIndex G : ℝ) + ((Nat.choose (r + 2) 3 : ℕ) : ℝ)
 
+/-- Exact closed form `2 * C(r + 2, 2) = (r + 2) * (r + 1)`. -/
+lemma two_mul_choose_two (r : ℕ) : 2 * Nat.choose (r + 2) 2 = (r + 2) * (r + 1) := by
+  induction r with
+  | zero => decide
+  | succ r ih =>
+    have hpas : Nat.choose (r + 3) 2 = Nat.choose (r + 2) 1 + Nat.choose (r + 2) 2 := by
+      simpa [Nat.add_assoc] using Nat.choose_succ_succ (r + 2) 1
+    have h1 : Nat.choose (r + 2) 1 = r + 2 := Nat.choose_one_right (r + 2)
+    nlinarith
+
 /-- Exact closed form `6 * C(r + 2, 3) = r * (r + 1) * (r + 2)`. -/
 lemma six_mul_choose_three (r : ℕ) : 6 * Nat.choose (r + 2) 3 = r * (r + 1) * (r + 2) := by
   induction r with
@@ -355,8 +364,7 @@ lemma six_mul_choose_three (r : ℕ) : 6 * Nat.choose (r + 2) 3 = r * (r + 1) * 
   | succ r ih =>
     have hpas : Nat.choose (r + 3) 3 = Nat.choose (r + 2) 2 + Nat.choose (r + 2) 3 := by
       simpa [Nat.add_assoc] using Nat.choose_succ_succ (r + 2) 2
-    have h2 : 2 * Nat.choose (r + 2) 2 = (r + 2) * (r + 1) := by
-      simpa [Nat.add_sub_cancel] using Nat.choose_two_right (r + 2)
+    have h2 : 2 * Nat.choose (r + 2) 2 = (r + 2) * (r + 1) := two_mul_choose_two r
     nlinarith
 
 end GraphMatrices
