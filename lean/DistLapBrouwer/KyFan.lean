@@ -117,7 +117,7 @@ theorem kyFan_orthonormal_le {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsHermitia
         have hbij : S.card = (Finset.univ : Finset (Fin r)).card := by
           refine Finset.card_bij (fun i hi => ⟨i.val, (Finset.mem_filter.mp hi).2⟩) ?_ ?_ ?_
           · intro _ _; exact Finset.mem_univ _
-          · intro a _ b _ h; exact Fin.ext (congrArg Fin.val h)
+          · intro a _ b _ h; exact Fin.ext (by simpa using congrArg Fin.val h)
           · intro b _
             refine ⟨Fin.castLE hr b, ?_, Fin.ext rfl⟩
             simp [S]
@@ -173,7 +173,7 @@ theorem kyFan_orthonormal_le {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsHermitia
 lemma inner_toEuclideanLin_eq_sum (A : Matrix (Fin n) (Fin n) ℝ) (x y : Fin n → ℝ) :
     ⟪WithLp.toLp 2 x, A.toEuclideanLin (WithLp.toLp 2 y)⟫ =
       ∑ i : Fin n, ∑ j : Fin n, x i * A i j * y j := by
-  change dotProduct (A *ᵥ y) (star x) = ∑ i : Fin n, ∑ j : Fin n, x i * A i j * y j
+  change dotProduct (Matrix.mulVec A y) (star x) = ∑ i : Fin n, ∑ j : Fin n, x i * A i j * y j
   simp only [star_trivial, dotProduct, Matrix.mulVec]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Finset.sum_mul]
