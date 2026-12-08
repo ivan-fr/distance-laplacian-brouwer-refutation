@@ -1,0 +1,12 @@
+import DistLapBrouwer
+
+#print axioms DistLapBrouwer.kyFan_orthonormal_le
+#print axioms DistLapBrouwer.schurHorn_diag_le
+#print axioms DistLapBrouwer.zhou_wang_chai_refuted_all_paths
+#print axioms DistLapBrouwer.zhou_wang_chai_refuted_all_nonpath_trees
+#print axioms DistLapBrouwer.zhou_wang_chai_refuted_all_unicyclic
+#print axioms DistLapBrouwer.zhou_wang_chai_refuted_diam3_doubleStar22
+#print axioms DistLapBrouwer.dist_signless_laplacian_refuted_ge10
+#print axioms DistLapBrouwer.cubic_divergence_both_laplacians
+#print axioms DistLapBrouwer.broom6_signless_refutation
+#print axioms DistLapBrouwer.lollipop6_signless_refutation

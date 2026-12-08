@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization, verifier, or preprint, please cite it as below."
+title: "Infinite-Family Refutation and Cubic Divergence for the Distance Laplacian Analog of Brouwer's Conjecture"
+version: "1.0.0"
+date-released: "2026-12-08"
+license: "MIT"
+repository-code: "https://github.com/ivan-fr/distance-laplacian-brouwer-refutation"
+authors:
+  - family-names: "Besevic"
+    given-names: "Ivan"
+    affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0009-0004-4124-1465"
+keywords:
+  - "Spectral graph theory"
+  - "Distance Laplacian matrix"
+  - "Distance signless Laplacian matrix"
+  - "Brouwer's conjecture"
+  - "Ky Fan inequality"
+  - "Schur-Horn inequality"
+  - "Lean 4"

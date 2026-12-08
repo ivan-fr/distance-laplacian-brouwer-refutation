@@ -1,0 +1,214 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\hypersetup{
+  pdftitle={Infinite-Family Refutation and Cubic Divergence for the Distance Laplacian Analog of Brouwer's Conjecture},
+  pdfauthor={Ivan Besevic}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+
+\title{Infinite-Family Refutation and Cubic Divergence for the Distance Laplacian Analog of Brouwer's Conjecture}
+\author{Ivan Besevic\\
+  \small Independent Researcher\\
+  \small ORCID: 0009-0004-4124-1465}
+\date{December 8, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Zhou, Wang, and Chai (\emph{Comput.\ Appl.\ Math.}\ 44, Art.\ 138, 2025) proposed a distance Laplacian analog of Brouwer's conjecture, asserting that for every connected simple graph $G$ of order $n$ with Wiener index $W(G)$ and distance Laplacian eigenvalues $\partial_1^L(G) \ge \partial_2^L(G) \ge \dots \ge \partial_n^L(G) = 0$, the partial sums satisfy
+\[
+  \sum_{i=1}^{r} \partial_i^L(G) \le W(G) + \binom{r+2}{3}
+\]
+for $1 \le r \le n - 1$. Subsequent work established this bound for diameter-$2$ graphs outside the two isolated star exceptions $K_{1,3}$ ($r=2$) and $K_{1,4}$ ($r=3$), and for diameter-bounded graphs with $n \ge \lceil \frac{4}{9}(D+1)^3 \rceil$ (Huang, \emph{AIMS Math.}, 2026) as well as diameter-$3$ graphs with $n \ge 95$ (Mushtaq, Pirzada, and Khan, 2026).
+
+In this note we definitively refute the conjecture in full generality and show that it fails catastrophically with cubic divergence $\Omega(n^3)$ across multiple elementary infinite graph families:
+(i) every path graph $P_n$ ($n \ge 4$),
+(ii) every non-path broom tree $B_n$ ($n \ge 5$),
+(iii) every unicyclic non-tree lollipop graph $L_n = L(K_3, P_{n-3})$ ($n \ge 6$), and
+(iv) the diameter-$3$ non-path double star $DS(2,2)$ ($n = 6, r = 3$).
+For $n \ge 9$ (paths) and $n \ge 10$ (brooms and lollipops), the refutation follows directly from the Schur--Horn diagonal trace inequality $\sum_{i=1}^r \lambda_i(M) \ge \sum_{v \in S} \Tr_G(v)$ with $r = 2\lfloor n/3 \rfloor$, yielding a universal excess of $\frac{5}{162} n^3 - O(n^2)$ that simultaneously refutes the identical bound $\sum_{i=1}^r \rho_i^Q(G) \le W(G) + \binom{r+2}{3}$ for the distance signless Laplacian $D^Q(G) = \Tr(G) + D(G)$ on all non-path brooms and lollipops. All general spectral inequalities, shortest-path graph distances, infinite-family cubic proofs, and exact integer-vector Rayleigh witnesses for small orders are formally verified in pure-kernel Lean~4.36.0 using only standard axioms.
+\end{abstract}
+
+\section{Introduction}
+Let $G = (V, E)$ be a finite simple connected graph of order $n = |V|$ with shortest-path distance matrix $D(G) = (d_G(u,v))_{u,v \in V}$. The \emph{transmission} of a vertex $v \in V$ is $\Tr_G(v) = \sum_{u \in V} d_G(v, u)$, and the \emph{Wiener index} of $G$ is
+\[
+  W(G) = \frac{1}{2} \sum_{v \in V} \Tr_G(v) = \sum_{\{u,v\} \subseteq V} d_G(u,v).
+\]
+Introduced by Aouchiche and Hansen~\cite{AH2013}, the \emph{distance Laplacian matrix} and \emph{distance signless Laplacian matrix} of $G$ are defined respectively by
+\[
+  D^L(G) = \operatorname{diag}(\Tr_G) - D(G), \qquad
+  D^Q(G) = \operatorname{diag}(\Tr_G) + D(G).
+\]
+Both matrices are real symmetric with identical diagonal entries $\Tr_G(v)$ and common trace $\operatorname{tr}(D^L(G)) = \operatorname{tr}(D^Q(G)) = 2 W(G)$. Denote their eigenvalues in non-increasing order by $\partial_1^L(G) \ge \dots \ge \partial_n^L(G) = 0$ and $\rho_1^Q(G) \ge \dots \ge \rho_n^Q(G) \ge 0$.
+
+Motivated by Brouwer's classical Laplacian conjecture $\sum_{i=1}^r \mu_i(G) \le |E(G)| + \binom{r+1}{2}$ (settled by Kothari and Tudose in 2026) and the fact that $P_n$ maximizes the Wiener index with $W(P_n) = \binom{n+1}{3}$ (so that at $r = n - 1$, $\sum_{i=1}^{n-1} \partial_i^L(P_n) = 2W(P_n) = W(P_n) + \binom{(n-1)+2}{3}$ holds with equality), Zhou, Wang, and Chai~\cite{ZWC2025} proposed the following distance Laplacian analog:
+\begin{equation}\label{eq:zwc}
+  \sum_{i=1}^{r} \partial_i^L(G) \le W(G) + \binom{r+2}{3}, \qquad 1 \le r \le n - 1.
+\end{equation}
+Subsequent literature proved~\eqref{eq:zwc} for restricted regimes: Mushtaq, Pirzada, and Khan~\cite{MPK2026} established~\eqref{eq:zwc} for certain diameter-$3$ graphs and maximum degree $\Delta = n - 2$ when $n \ge 95$, and Huang~\cite{Huang2026} proved~\eqref{eq:zwc} for all connected graphs of diameter at most $D$ provided $n \ge \lceil \frac{4}{9}(D+1)^3 \rceil$, as well as for all diameter-$2$ graphs with the sole exceptions of the stars $K_{1,3}$ ($r=2$) and $K_{1,4}$ ($r=3$).
+
+In this note we demonstrate why the large-diameter regime breaks~\eqref{eq:zwc} completely and unconditionally. On a long path-like graph, vertex transmissions vary by a factor of two from the center ($\approx n^2/4$) to the endpoints ($\approx n^2/2$). Consequently, the partial sum of the largest $r \approx \frac{2}{3} n$ diagonal entries of $D^L(G)$ (or $D^Q(G)$) already arches cubically above $W(G) + \binom{r+2}{3}$, violating~\eqref{eq:zwc} by at least $\frac{5}{162} n^3 - O(n^2)$ without even using the off-diagonal entries of the matrix.
+
+\section{Ky Fan and Schur--Horn Trace Lower Bounds}
+All of our refutations rest on one elementary spectral principle.
+
+\begin{lemma}[Ky Fan and Schur--Horn Lower Bounds]\label{lem:kyfan}
+Let $M \in \mathbb{R}^{n \times n}$ be a real symmetric matrix with eigenvalues $\lambda_1(M) \ge \dots \ge \lambda_n(M)$, and let $1 \le r \le n$.
+\begin{enumerate}
+  \item For any pairwise orthogonal nonzero vectors $v_1, \dots, v_r \in \mathbb{R}^n$,
+  \[
+    \sum_{i=1}^{r} \lambda_i(M) \ge \sum_{k=1}^{r} \frac{v_k^\top M v_k}{\|v_k\|_2^2}.
+  \]
+  \item In particular, for any subset $S \subseteq \{1, \dots, n\}$ of cardinality $|S| = r$,
+  \[
+    \sum_{i=1}^{r} \lambda_i(M) \ge \sum_{j \in S} M_{jj}.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Normalize $u_k = v_k / \|v_k\|_2$ so that $\{u_1, \dots, u_r\}$ is orthonormal, and let $\{e_1, \dots, e_n\}$ be an orthonormal eigenbasis of $M$ with $M e_i = \lambda_i e_i$. Writing $w_i = \sum_{k=1}^r \langle e_i, u_k \rangle^2$, Parseval's identity gives $\sum_{i=1}^n w_i = \sum_{k=1}^r \|u_k\|_2^2 = r$, while Bessel's inequality gives $0 \le w_i \le \|e_i\|_2^2 = 1$ for every $i$. Setting $\theta = \lambda_r$,
+\[
+  \sum_{i=1}^{r} \lambda_i - \sum_{k=1}^{r} u_k^\top M u_k
+  = \sum_{i=1}^{r} \lambda_i - \sum_{i=1}^{n} \lambda_i w_i
+  = \sum_{i=1}^{r} (\lambda_i - \theta)(1 - w_i) + \sum_{i=r+1}^{n} (\theta - \lambda_i) w_i \ge 0,
+\]
+since $\lambda_i \ge \theta$ for $i \le r$ and $\lambda_i \le \theta$ for $i > r$. Choosing $v_k$ to be the standard basis vectors indexed by $S$ yields~(2).
+\end{proof}
+
+\section{Infinite-Family Cubic Refutations}
+
+We analyze three explicit infinite families on vertex set $\{0, 1, \dots, n-1\}$:
+\begin{itemize}
+  \item \textbf{Paths $P_n$ ($n \ge 4$):} edges $\{i, i+1\}$ for $0 \le i \le n-2$.
+  \item \textbf{Non-path broom trees $B_n$ ($n \ge 5$):} path $0 - 1 - \dots - (n-2)$ together with a pendant edge $\{1, n-1\}$. Vertex $1$ has degree $3$ (neighbors $0, 2, n-1$), so $B_n$ is a connected tree that is not a path.
+  \item \textbf{Unicyclic lollipop graphs $L_n = L(K_3, P_{n-3})$ ($n \ge 6$):} path $0 - 1 - \dots - (n-2)$ together with edges $\{0, n-1\}$ and $\{1, n-1\}$. Vertices $\{0, 1, n-1\}$ induce a triangle $K_3$, so $L_n$ is connected and neither a path nor a tree.
+\end{itemize}
+
+\begin{theorem}[Complete Refutation and Cubic Divergence]\label{thm:main}
+Let $M(G)$ denote either $D^L(G)$ or $D^Q(G)$ (or any real symmetric matrix with diagonal $\Tr_G$).
+\begin{enumerate}
+  \item \textbf{Paths:} For every $n \ge 9$, setting $m = \lfloor n/3 \rfloor$ and $r = 2m$,
+  \[
+    \sum_{i=1}^{r} \lambda_i(M(P_n)) - W(P_n) - \binom{r+2}{3} \ge \frac{5 n^3 - 72 n^2}{162}
+  \]
+  and the left-hand side is strictly positive for every $n \ge 9$. Moreover, for $4 \le n \le 8$, $D^L(P_n)$ strictly violates~\eqref{eq:zwc}. Hence~\eqref{eq:zwc} fails for every path $P_n$ with $n \ge 4$.
+  \item \textbf{Non-path trees:} For every $n \ge 10$, setting $m = \lfloor n/3 \rfloor$ and $r = 2m$,
+  \[
+    \sum_{i=1}^{r} \lambda_i(M(B_n)) - W(B_n) - \binom{r+2}{3} \ge \frac{5 n^3 - 96 n^2}{162}
+  \]
+  and the left-hand side is strictly positive for every $n \ge 10$. Moreover, $D^L(B_n)$ strictly violates~\eqref{eq:zwc} for $5 \le n \le 9$ (and $D^Q(B_6)$ violates the signless bound at $k=3$). Hence~\eqref{eq:zwc} fails on non-path trees for every $n \ge 5$.
+  \item \textbf{Unicyclic non-trees:} For every $n \ge 10$ (using $r = 2\lfloor n/3 \rfloor$ for $n \ne 11$ and $r = 7$ for $n = 11$), $M(L_n)$ strictly violates the bound, and for $n \ge 12$,
+  \[
+    \sum_{i=1}^{r} \lambda_i(M(L_n)) - W(L_n) - \binom{r+2}{3} \ge \frac{5 n^3 - 108 n^2}{162}.
+  \]
+  Moreover, $D^L(L_n)$ strictly violates~\eqref{eq:zwc} for $6 \le n \le 9$ (and $D^Q(L_6)$ violates the signless bound at $k=3$). Hence~\eqref{eq:zwc} fails on unicyclic non-trees for every $n \ge 6$.
+  \item \textbf{Diameter-$3$ non-path tree:} The $6$-vertex balanced double star $DS(2,2)$ (diameter $3$, $W = 29$) strictly violates~\eqref{eq:zwc} at $r = 3$, with $\sum_{i=1}^3 \partial_i^L(DS(2,2)) \ge 41 > 39 = 29 + \binom{5}{3}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof Sketch]
+For $P_n$, $\Tr_{P_n}(j) = \frac{1}{2} j(j+1) + \frac{1}{2}(n-1-j)(n-j)$ and $W(P_n) = \frac{1}{6}(n-1)n(n+1)$. Selecting the $r = 2m$ outermost vertices $S = \{0,\dots,m-1\} \cup \{n-m,\dots,n-1\}$ with $m = \lfloor n/3 \rfloor$ gives
+\[
+  \sum_{j \in S} \Tr_{P_n}(j) = \frac{m(2m^2 - 3mn + 3n^2 - 2)}{3}.
+\]
+Multiplying the excess $\Delta_P(n, m) = \sum_{j \in S} \Tr_{P_n}(j) - W(P_n) - \binom{2m+2}{3}$ by $6$ yields the exact cubics
+\[
+  6\,\Delta_P(3m+c, m) = \begin{cases}
+    5m^3 - 12m^2 - 5m & (c = 0),\\
+    5m^3 - 9m^2 - 8m & (c = 1),\\
+    5m^3 - 6m^2 - 17m - 6 & (c = 2),
+  \end{cases}
+\]
+each strictly positive for all $m \ge 3$ ($n \ge 9$) and bounded below by $\frac{1}{27}(5n^3 - 72n^2)$.
+
+For $B_n$, $W(B_n) = \frac{1}{6}(n^3 - 7n + 18)$ and choosing $S = \{n-1\} \cup \{0,\dots,m-2\} \cup \{n-1-m,\dots,n-2\}$ ($|S| = 2m$, $m = \lfloor n/3 \rfloor$) gives
+\[
+  6\,\Delta_B(3m+c, m) = \begin{cases}
+    5m^3 - 12m^2 - 17m + 18 & (c = 0,\ m \ge 4),\\
+    5m^3 - 9m^2 - 20m + 18 & (c = 1,\ m \ge 3),\\
+    5m^3 - 6m^2 - 29m + 12 & (c = 2,\ m \ge 3),
+  \end{cases}
+\]
+strictly positive for every $n \ge 10$. For $L_n$, only the distance $d(0, n-1)$ decreases from $2$ to $1$, so $\Tr_{L_n}(0) = \Tr_{B_n}(0) - 1$, $\Tr_{L_n}(n-1) = \Tr_{B_n}(n-1) - 1$, and $W(L_n) = W(B_n) - 1$. Since $\{0, n-1\} \subseteq S$, we have $\Delta_L(n, m) = \Delta_B(n, m) - 1 > 0$ for all $n \ge 10$ with $n \ne 11$; at $n = 11$, selecting $S = \{10, 0, 1, 6, 7, 8, 9\}$ ($r = 7$) yields $\sum_{v \in S} \Tr_{L_{11}}(v) = 300 > 295 = 211 + \binom{9}{3}$. Applying Lemma~\ref{lem:kyfan}(2) completes all asymptotic cases for both $D^L$ and $D^Q$.
+
+The remaining small orders ($P_4$--$P_8$, $DS(2,2)$, $B_5$--$B_9$, $L_6$--$L_9$, plus $B_6$ and $L_6$ for $D^Q$) are discharged via Lemma~\ref{lem:kyfan}(1) using explicit pairwise-orthogonal integer vectors summarized in Table~\ref{tab:small}.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Exact integer-vector Ky Fan witnesses for small boundary cases (all verified in Lean~4.36.0 and exact rational arithmetic).}
+\label{tab:small}
+\small
+\begin{tabular}{lccccrr}
+\toprule
+Graph & Matrix & $n$ & $r$ & $W(G)$ & RHS & Rayleigh Lower Bound \\
+\midrule
+$P_4$ & $D^L$ & 4 & 2 & 10 & 14 & $15 > 14$ \\
+$P_5$ & $D^L$ & 5 & 3 & 20 & 30 & $95/3 \approx 31.67 > 30$ \\
+$P_6$ & $D^L$ & 6 & 4 & 35 & 55 & $175/3 \approx 58.33 > 55$ \\
+$P_7$ & $D^L$ & 7 & 4 & 56 & 76 & $388/5 = 77.60 > 76$ \\
+$P_8$ & $D^L$ & 8 & 5 & 84 & 119 & $373/3 \approx 124.33 > 119$ \\
+$DS(2,2)$ & $D^L$ & 6 & 3 & 29 & 39 & $41 > 39$ \\
+$B_5$ & $D^L$ & 5 & 3 & 18 & 28 & $207/7 \approx 29.57 > 28$ \\
+$B_6$ & $D^L$ & 6 & 4 & 32 & 52 & $2890/53 \approx 54.53 > 52$ \\
+$B_7$ & $D^L$ & 7 & 4 & 52 & 72 & $6324/83 \approx 76.19 > 72$ \\
+$B_8$ & $D^L$ & 8 & 5 & 79 & 114 & $6979/57 \approx 122.44 > 114$ \\
+$B_9$ & $D^L$ & 9 & 6 & 114 & 170 & $78758/435 \approx 181.05 > 170$ \\
+$L_6$ & $D^L$ & 6 & 4 & 31 & 51 & $2784/53 \approx 52.53 > 51$ \\
+$L_7$ & $D^L$ & 7 & 4 & 51 & 71 & $6158/83 \approx 74.19 > 71$ \\
+$L_8$ & $D^L$ & 8 & 5 & 78 & 113 & $6865/57 \approx 120.44 > 113$ \\
+$L_9$ & $D^L$ & 9 & 6 & 113 & 169 & $77888/435 \approx 179.05 > 169$ \\
+$B_6$ & $D^Q$ & 6 & 3 & 32 & 42 & $214/5 = 42.80 > 42$ \\
+$L_6$ & $D^Q$ & 6 & 3 & 31 & 41 & $125/3 \approx 41.67 > 41$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formal Verification in Lean 4.36.0}
+Every theorem in this paper is completely formalized in pure-kernel Lean~4.36.0 (Mathlib v4.36.0) in the accompanying repository \texttt{distance-laplacian-brouwer-refutation}:
+\begin{itemize}
+  \item \texttt{DistLapBrouwer/KyFan.lean}: proves Lemma~\ref{lem:kyfan} (\texttt{kyFan\_orthonormal\_le}, \texttt{kyFan\_orthogonal\_le}, \texttt{schurHorn\_diag\_le}) from Mathlib's Hermitian spectral theorem and Bessel's inequality, and defines $\Tr_G$, $W(G)$, $D^L(G)$, and $D^Q(G)$ directly from \texttt{SimpleGraph.dist}.
+  \item \texttt{DistLapBrouwer/GraphDistances.lean}: proves exact shortest-path distances, connectivity, non-path / triangle witnesses, transmissions, and Wiener indices for $P_n$, $B_n$, $L_n$, and $DS(2,2)$.
+  \item \texttt{DistLapBrouwer/AsymptoticRefutation.lean}: proves the exact Schur--Horn cubic lower bounds for $P_n$ ($n \ge 9$), $B_n$ ($n \ge 10$), and $L_n$ ($n \ge 10$) for any symmetric matrix with diagonal $\Tr_G$.
+  \item \texttt{DistLapBrouwer/SmallCases.lean} and \texttt{MainTheorems.lean}: discharge all 17 small-order certificates via pure-kernel \texttt{decide} over $\mathbb{Z}$ and $\mathbb{Q}$ (zero \texttt{sorry}, zero \texttt{native\_decide}, strictly \texttt{[propext, Classical.choice, Quot.sound]}).
+\end{itemize}
+
+\paragraph{Acknowledgments.}
+The author thanks Google Gemini Neon for research, mathematical exploration, and Lean~4 formalization assistance.
+
+\begin{thebibliography}{9}
+\bibitem{AH2013}
+M.~Aouchiche and P.~Hansen,
+Two Laplacians for the distance matrix of a graph,
+\emph{Linear Algebra Appl.}\ \textbf{439} (2013), 21--33.
+
+\bibitem{ZWC2025}
+Y.~Zhou, L.~Wang, and Y.~Chai,
+Brouwer type conjecture for the eigenvalues of distance Laplacian matrix of a graph,
+\emph{Comput.\ Appl.\ Math.}\ \textbf{44} (2025), Art.\ 138,
+doi:10.1007/s40314-025-03095-0.
+
+\bibitem{Huang2026}
+S.~Huang,
+On a distance Laplacian analog of Brouwer's conjecture for several classes of graphs,
+\emph{AIMS Mathematics} (2026).
+
+\bibitem{MPK2026}
+U.~Mushtaq, S.~Pirzada, and S.~Khan,
+On a distance Laplacian analog of Brouwer's conjecture for graphs of diameter 3 and 4,
+preprint (2026).
+\end{thebibliography}
+
+\end{document}
