@@ -19,47 +19,52 @@ namespace DistLapBrouwer
 
 section Bridge
 
-/-- Exact integer-vector Ky Fan bridge: casts `ℤ`/`ℚ` orthogonality, positivity, and strict
-Rayleigh-quotient sum excess directly into `ℝ` via `kyFan_orthogonal_le`. -/
+/-- Exact integer-vector Ky Fan bridge: casts pure-`ℤ` orthogonality, positivity, and cleared-denominator
+Rayleigh-quotient sum excess directly into `ℝ` via `kyFan_orthogonal_le`. All finite verification
+hypotheses are decidable over `ℤ` with zero `ℚ` division or floating point. -/
 lemma kyFan_int_cert {n r : ℕ} (hr : r ≤ n)
     {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsHermitian)
     (M : Fin n → Fin n → ℤ) (hAM : ∀ i j, A i j = (M i j : ℝ))
     (V : Fin r → Fin n → ℤ) (rhs : ℕ)
     (hpos : ∀ k : Fin r, 0 < ∑ i : Fin n, (V k i) ^ 2)
     (horth : ∀ k₁ k₂ : Fin r, k₁ ≠ k₂ → ∑ i : Fin n, V k₁ i * V k₂ i = 0)
-    (hstrict : (rhs : ℚ) < ∑ k : Fin r,
-      ((∑ i : Fin n, ∑ j : Fin n, V k i * M i j * V k j : ℤ) : ℚ) /
-      ((∑ i : Fin n, (V k i) ^ 2 : ℤ) : ℚ)) :
+    (hstrict : (rhs : ℤ) * (∏ k : Fin r, ∑ i : Fin n, (V k i) ^ 2) <
+      ∑ k : Fin r, (∑ i : Fin n, ∑ j : Fin n, V k i * M i j * V k j) *
+        (∏ l ∈ Finset.univ.erase k, ∑ i : Fin n, (V l i) ^ 2)) :
     (rhs : ℝ) < sumTopEigenvalues hA hr := by
   let vR : Fin r → Fin n → ℝ := fun k i => (V k i : ℝ)
-  have hposR : ∀ k : Fin r, 0 < ∑ i : Fin n, (vR k i) ^ 2 := fun k => by
+  let denR : Fin r → ℝ := fun k => ∑ i : Fin n, (vR k i) ^ 2
+  let numR : Fin r → ℝ := fun k => ∑ i : Fin n, ∑ j : Fin n, vR k i * A i j * vR k j
+  have hposR : ∀ k : Fin r, 0 < denR k := fun k => by
     have : ((0 : ℤ) : ℝ) < ((∑ i : Fin n, (V k i) ^ 2 : ℤ) : ℝ) := by exact_mod_cast hpos k
-    simpa [vR] using this
+    simpa [denR, vR] using this
   have horthR : ∀ k₁ k₂ : Fin r, k₁ ≠ k₂ → ∑ i : Fin n, vR k₁ i * vR k₂ i = 0 := fun k₁ k₂ hne => by
     have : ((∑ i : Fin n, V k₁ i * V k₂ i : ℤ) : ℝ) = ((0 : ℤ) : ℝ) := by
       exact_mod_cast horth k₁ k₂ hne
     simpa [vR] using this
   have hky := kyFan_orthogonal_le hA hr vR hposR horthR
-  have hstrictR : (rhs : ℝ) < ∑ k : Fin r,
-      (((∑ i : Fin n, ∑ j : Fin n, V k i * M i j * V k j : ℤ) : ℚ) /
-       ((∑ i : Fin n, (V k i) ^ 2 : ℤ) : ℚ) : ℝ) := by
-    have hq : ((rhs : ℚ) : ℝ) <
-        ((∑ k : Fin r,
-          ((∑ i : Fin n, ∑ j : Fin n, V k i * M i j * V k j : ℤ) : ℚ) /
-          ((∑ i : Fin n, (V k i) ^ 2 : ℤ) : ℚ) : ℚ) : ℝ) := by
+  have hD_pos : 0 < ∏ k : Fin r, denR k :=
+    Finset.prod_pos fun k _ => hposR k
+  have hstrictR : (rhs : ℝ) * (∏ k : Fin r, denR k) <
+      ∑ k : Fin r, numR k * (∏ l ∈ Finset.univ.erase k, denR l) := by
+    have hcast : (((rhs : ℤ) * (∏ k : Fin r, ∑ i : Fin n, (V k i) ^ 2) : ℤ) : ℝ) <
+        ((∑ k : Fin r, (∑ i : Fin n, ∑ j : Fin n, V k i * M i j * V k j) *
+          (∏ l ∈ Finset.univ.erase k, ∑ i : Fin n, (V l i) ^ 2) : ℤ) : ℝ) := by
       exact_mod_cast hstrict
-    simpa only [Rat.cast_natCast, Rat.cast_sum, Rat.cast_div, Rat.cast_intCast] using hq
-  have hterm_eq : ∑ k : Fin r,
-      (((∑ i : Fin n, ∑ j : Fin n, V k i * M i j * V k j : ℤ) : ℚ) /
-       ((∑ i : Fin n, (V k i) ^ 2 : ℤ) : ℚ) : ℝ) =
-      ∑ k : Fin r, (∑ i : Fin n, ∑ j : Fin n, vR k i * A i j * vR k j) /
-        (∑ i : Fin n, (vR k i) ^ 2) := by
+    simpa only [denR, numR, vR, hAM, Int.cast_mul, Int.cast_natCast, Int.cast_prod, Int.cast_sum,
+      Int.cast_pow] using hcast
+  have hclear : (∑ k : Fin r, numR k / denR k) * (∏ k : Fin r, denR k) =
+      ∑ k : Fin r, numR k * (∏ l ∈ Finset.univ.erase k, denR l) := by
+    rw [Finset.sum_mul]
     refine Finset.sum_congr rfl fun k _ => ?_
-    simp only [Rat.cast_div, Rat.cast_intCast, vR, hAM]
-    push_cast
-    rfl
-  rw [hterm_eq] at hstrictR
-  exact lt_of_lt_of_le hstrictR hky
+    have hprod : denR k * (∏ l ∈ Finset.univ.erase k, denR l) = ∏ l : Fin r, denR l :=
+      Finset.mul_prod_erase Finset.univ denR (Finset.mem_univ k)
+    rw [← hprod, div_mul_eq_mul_div, ← mul_assoc, mul_comm (numR k) (denR k), mul_assoc,
+      mul_div_cancel_left₀ _ (ne_of_gt (hposR k))]
+  have hlt : (rhs : ℝ) < ∑ k : Fin r, numR k / denR k := by
+    refine lt_of_mul_lt_mul_right ?_ (le_of_lt hD_pos)
+    rwa [hclear]
+  exact lt_of_lt_of_le hlt hky
 
 /-- Computable integer distance Laplacian built from an explicit distance table `d`. -/
 def intDL {n : ℕ} (d : Fin n → Fin n → ℕ) (i j : Fin n) : ℤ :=

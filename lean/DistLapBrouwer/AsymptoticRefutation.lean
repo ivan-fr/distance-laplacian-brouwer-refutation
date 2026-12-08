@@ -67,6 +67,8 @@ def pathOuterEmb {n m : ℕ} (hm : 2 * m ≤ n) : Fin (2 * m) → Fin n := fun k
 lemma pathOuterEmb_injective {n m : ℕ} (hm : 2 * m ≤ n) :
     Function.Injective (pathOuterEmb hm) := by
   intro a b hab
+  have ha := a.isLt
+  have hb := b.isLt
   have hval := congrArg Fin.val hab
   unfold pathOuterEmb at hval
   apply Fin.ext
@@ -166,12 +168,13 @@ lemma path_diag_excess_ge9 {n : ℕ} (hn : 9 ≤ n) :
   have hC : 6 * (Nat.choose (r + 2) 3 : ℤ) = (r : ℤ) * ((r : ℤ) + 1) * ((r : ℤ) + 2) := by
     exact_mod_cast six_mul_choose_three r
   have hrZ : (r : ℤ) = 2 * (m : ℤ) := by push_cast [r]; ring
+  rw [hrZ] at hC
   have h6diff : 6 * (S - rhs) =
       2 * (m : ℤ) * (2 * (m : ℤ) ^ 2 - 3 * (m : ℤ) * (n : ℤ) + 3 * (n : ℤ) ^ 2 - 2) -
         ((n : ℤ) - 1) * (n : ℤ) * ((n : ℤ) + 1) -
         (2 * (m : ℤ)) * (2 * (m : ℤ) + 1) * (2 * (m : ℤ) + 2) := by
     dsimp only [S, rhs]
-    linarith [hS, hW, hC, hrZ]
+    linarith [hS, hW, hC]
   have hm_ge3 : 3 ≤ m := by omega
   have hrem : n = 3 * m ∨ n = 3 * m + 1 ∨ n = 3 * m + 2 := by omega
   have hmZ : (3 : ℤ) ≤ (m : ℤ) := by exact_mod_cast hm_ge3
@@ -258,6 +261,8 @@ def broomOuterEmb {n m : ℕ} (hm2 : 2 ≤ m) (hmn : 2 * m ≤ n) : Fin (2 * m) 
 lemma broomOuterEmb_injective {n m : ℕ} (hm2 : 2 ≤ m) (hmn : 2 * m ≤ n) :
     Function.Injective (broomOuterEmb hm2 hmn) := by
   intro a b hab
+  have ha := a.isLt
+  have hb := b.isLt
   have hval := congrArg Fin.val hab
   unfold broomOuterEmb at hval
   apply Fin.ext
@@ -320,6 +325,7 @@ lemma six_mul_sum_broom_outer_tr {n m : ℕ} (hm2 : 2 ≤ m) (hmn : 2 * m ≤ n)
           rw [dif_pos (by omega)]
           have heq : broomOuterEmb hm2 hmn ⟨k, by omega⟩ = ⟨k - 1, by omega⟩ := by
             unfold broomOuterEmb
+            simp only [Fin.val_mk]
             rw [dif_neg (by omega), dif_pos (by omega)]
           rw [heq]
           have hlt := two_mul_broomGraph_transmission_lt hn4 ⟨k - 1, by omega⟩ (by dsimp; omega)
@@ -342,6 +348,7 @@ lemma six_mul_sum_broom_outer_tr {n m : ℕ} (hm2 : 2 ≤ m) (hmn : 2 * m ≤ n)
         rw [dif_pos (by omega)]
         have heq : broomOuterEmb hm2 hmn ⟨k, by omega⟩ = ⟨n - 2 - (k - m), by omega⟩ := by
           unfold broomOuterEmb
+          simp only [Fin.val_mk]
           rw [dif_neg (by omega), dif_neg (by omega)]
         rw [heq]
         have hlt := two_mul_broomGraph_transmission_lt hn4
@@ -436,22 +443,24 @@ lemma sum_lollipop_outer_tr_add_two {n m : ℕ} (hm2 : 2 ≤ m) (hmn : 2 * m ≤
          then (1 : ℤ) else 0) =
         (if k = ⟨0, by omega⟩ then (1 : ℤ) else 0) + (if k = ⟨1, by omega⟩ then (1 : ℤ) else 0) := by
       intro k
+      have hk := k.isLt
       unfold broomOuterEmb
       by_cases hk0 : k.val = 0
       · have heq : k = ⟨0, by omega⟩ := Fin.ext hk0
         have hne : k ≠ ⟨1, by omega⟩ := fun h => by have := congrArg Fin.val h; dsimp at this; omega
-        simp [hk0, heq, hne]
+        rw [dif_pos hk0, if_pos (Or.inr rfl), if_pos heq, if_neg hne, add_zero]
       · by_cases hk1 : k.val = 1
         · have heq : k = ⟨1, by omega⟩ := Fin.ext hk1
           have hne : k ≠ ⟨0, by omega⟩ := fun h => hk0 (congrArg Fin.val h)
           have h1m : k.val < m := by omega
-          simp [hk0, h1m, hk1, heq, hne]
+          rw [dif_neg hk0, dif_pos h1m, if_pos (Or.inl (by simp only [Fin.val_mk]; omega)),
+            if_neg hne, if_pos heq, zero_add]
         · have hne0 : k ≠ ⟨0, by omega⟩ := fun h => hk0 (congrArg Fin.val h)
           have hne1 : k ≠ ⟨1, by omega⟩ := fun h => hk1 (congrArg Fin.val h)
           rw [if_neg hne0, if_neg hne1, add_zero]
           by_cases hkm : k.val < m
-          · rw [dif_neg hk0, dif_pos hkm, if_neg (by dsimp; omega)]
-          · rw [dif_neg hk0, dif_neg hkm, if_neg (by dsimp; omega)]
+          · rw [dif_neg hk0, dif_pos hkm, if_neg (by simp only [Fin.val_mk]; omega)]
+          · rw [dif_neg hk0, dif_neg hkm, if_neg (by simp only [Fin.val_mk]; omega)]
     simp_rw [hsep, Finset.sum_add_distrib, Finset.sum_ite_eq']
     simp
   rw [h2] at hsum
@@ -477,13 +486,14 @@ lemma broom_diag_excess_ge10 {n : ℕ} (hn : 10 ≤ n) :
   have hC : 6 * (Nat.choose (r + 2) 3 : ℤ) = (r : ℤ) * ((r : ℤ) + 1) * ((r : ℤ) + 2) := by
     exact_mod_cast six_mul_choose_three r
   have hrZ : (r : ℤ) = 2 * (m : ℤ) := by push_cast [r]; ring
+  rw [hrZ] at hC
   have h6diff : 6 * (S - rhs) =
       4 * (m : ℤ) ^ 3 - 6 * (m : ℤ) ^ 2 * (n : ℤ) + 6 * (m : ℤ) * (n : ℤ) ^ 2 -
         16 * (m : ℤ) - 6 * (n : ℤ) + 36 -
         ((n : ℤ) ^ 3 - 7 * (n : ℤ) + 18) -
         (2 * (m : ℤ)) * (2 * (m : ℤ) + 1) * (2 * (m : ℤ) + 2) := by
     dsimp only [S, rhs]
-    linarith [hS, hW, hC, hrZ]
+    linarith [hS, hW, hC]
   have hrem : n = 3 * m ∨ n = 3 * m + 1 ∨ n = 3 * m + 2 := by omega
   rcases hrem with h0 | h1 | h2
   · have hm4 : (4 : ℤ) ≤ (m : ℤ) := by exact_mod_cast (show 4 ≤ m by omega)
@@ -573,13 +583,14 @@ lemma lollipop_diag_excess_ge10_ne11 {n : ℕ} (hn : 10 ≤ n) (hne11 : n ≠ 11
   have hC : 6 * (Nat.choose (r + 2) 3 : ℤ) = (r : ℤ) * ((r : ℤ) + 1) * ((r : ℤ) + 2) := by
     exact_mod_cast six_mul_choose_three r
   have hrZ : (r : ℤ) = 2 * (m : ℤ) := by push_cast [r]; ring
+  rw [hrZ] at hC
   have h6diff : 6 * (S - rhs) =
       4 * (m : ℤ) ^ 3 - 6 * (m : ℤ) ^ 2 * (n : ℤ) + 6 * (m : ℤ) * (n : ℤ) ^ 2 -
         16 * (m : ℤ) - 6 * (n : ℤ) + 24 -
         ((n : ℤ) ^ 3 - 7 * (n : ℤ) + 12) -
         (2 * (m : ℤ)) * (2 * (m : ℤ) + 1) * (2 * (m : ℤ) + 2) := by
     dsimp only [S, rhs]
-    linarith [hSB, hdiffS, hWLZ, hC, hrZ]
+    linarith [hSB, hdiffS, hWLZ, hC]
   have hrem : n = 3 * m ∨ n = 3 * m + 1 ∨ n = 3 * m + 2 := by omega
   rcases hrem with h0 | h1 | h2
   · have hm4 : (4 : ℤ) ≤ (m : ℤ) := by exact_mod_cast (show 4 ≤ m by omega)
@@ -633,7 +644,7 @@ lemma lollipop11_diag_refutation
   have hW : wienerIndex (lollipopGraph 11) = 211 := by
     have h6 := six_mul_lollipopGraph_wienerIndex (show 4 ≤ 11 by decide)
     omega
-  have hC : Nat.choose 9 3 = 84 := by decide
+  have hC : Nat.choose (7 + 2) 3 = 84 := by decide
   have hSR : (∑ k : Fin 7, (transmission (lollipopGraph 11) (f k) : ℝ)) = 300 := by
     exact_mod_cast hS
   rw [hSR] at hschur
@@ -671,8 +682,9 @@ theorem lollipop_symm_refutation_ge10 {n : ℕ} (hn : 10 ≤ n)
         (((wienerIndex (lollipopGraph n) : ℤ) + (Nat.choose (r + 2) 3 : ℤ)) : ℝ) := by
       exact_mod_cast hgt
     rw [hsum_cast] at hschur
+    refine ⟨r, ⟨hr_pos, hr_lt⟩, ?_⟩
     rw [hrhs_cast]
-    exact ⟨r, ⟨hr_pos, hr_lt⟩, lt_of_lt_of_le hgtR hschur⟩
+    exact lt_of_lt_of_le hgtR hschur
 
 /-- Explicit cubic divergence on unicyclic lollipop graphs (`n ≥ 12`, `r = 2 * (n / 3)`). -/
 theorem lollipop_cubic_divergence_ge12 {n : ℕ} (hn : 12 ≤ n)
@@ -686,7 +698,7 @@ theorem lollipop_cubic_divergence_ge12 {n : ℕ} (hn : 12 ≤ n)
   have hm2 : 2 ≤ n / 3 := by omega
   have hschur := schurHorn_diag_le hA hr (broomOuterEmb hm2 hr) (broomOuterEmb_injective hm2 hr)
   simp_rw [hdiag] at hschur
-  obtain ⟨_, hcub⟩ := lollipop_diag_excess_ge10_ne11 (by omega) (by omega)
+  obtain ⟨_, hcub⟩ := lollipop_diag_excess_ge10_ne11 (show 10 ≤ n by omega) (show n ≠ 11 by omega)
   have hsum_cast : (∑ k : Fin r, (transmission (lollipopGraph n) (broomOuterEmb hm2 hr k) : ℝ)) =
       ((∑ k : Fin r, (transmission (lollipopGraph n) (broomOuterEmb hm2 hr k) : ℤ)) : ℝ) := by
     push_cast; rfl
