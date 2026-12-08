@@ -321,26 +321,25 @@ lemma broomGraph_dist_and_reach {n : ℕ} (hn : 4 ≤ n) :
     unfold broomDistFun at hpos ⊢
     by_cases hu : u.val = n - 1
     · rw [if_pos hu] at hpos
-      refine ⟨⟨1, by omega⟩, Or.inr (Or.inl ⟨hu, rfl, fun h => by have := congrArg Fin.val h; dsimp at this; omega⟩), ?_⟩
-      dsimp only
-      split_ifs at hpos ⊢ <;> omega
+      refine ⟨⟨1, by omega⟩, Or.inr (Or.inl ⟨hu, rfl, fun h => by have := congrArg Fin.val h; simp at this; omega⟩), ?_⟩
+      simp only; split_ifs at hpos ⊢ <;> omega
     · rw [if_neg hu] at hpos
       by_cases hv : v.val = n - 1
       · rw [if_pos hv] at hpos
         by_cases hu1 : u.val = 1
-        · refine ⟨⟨n - 1, by omega⟩, Or.inr (Or.inr ⟨rfl, hu1, fun h => by have := congrArg Fin.val h; dsimp at this; omega⟩), ?_⟩
-          dsimp only; split_ifs at hpos ⊢ <;> omega
+        · refine ⟨⟨n - 1, by omega⟩, Or.inr (Or.inr ⟨rfl, hu1, fun h => by have := congrArg Fin.val h; simp at this; omega⟩), ?_⟩
+          simp only; split_ifs at hpos ⊢ <;> omega
         · by_cases hu0 : u.val = 0
-          · refine ⟨⟨1, by omega⟩, Or.inl ⟨by dsimp; omega, by dsimp; omega, Or.inl (by dsimp; omega)⟩, ?_⟩
-            dsimp only; split_ifs at hpos ⊢ <;> omega
-          · refine ⟨⟨u.val - 1, by omega⟩, Or.inl ⟨by dsimp; omega, by dsimp; omega, Or.inr (by dsimp; omega)⟩, ?_⟩
-            dsimp only; split_ifs at hpos ⊢ <;> omega
+          · refine ⟨⟨1, by omega⟩, Or.inl ⟨by omega, by simp; omega, Or.inl (by simp; omega)⟩, ?_⟩
+            simp only; split_ifs at hpos ⊢ <;> omega
+          · refine ⟨⟨u.val - 1, by omega⟩, Or.inl ⟨by omega, by simp; omega, Or.inr (by simp; omega)⟩, ?_⟩
+            simp only; split_ifs at hpos ⊢ <;> omega
       · rw [if_neg hv] at hpos
         by_cases hlt : u.val < v.val
-        · refine ⟨⟨u.val + 1, by omega⟩, Or.inl ⟨by dsimp; omega, by dsimp; omega, Or.inl rfl⟩, ?_⟩
-          dsimp only; split_ifs <;> omega
-        · refine ⟨⟨u.val - 1, by omega⟩, Or.inl ⟨by dsimp; omega, by dsimp; omega, Or.inr (by dsimp; omega)⟩, ?_⟩
-          dsimp only; split_ifs <;> omega
+        · refine ⟨⟨u.val + 1, by omega⟩, Or.inl ⟨by omega, by simp; omega, Or.inl rfl⟩, ?_⟩
+          simp only; split_ifs <;> omega
+        · refine ⟨⟨u.val - 1, by omega⟩, Or.inl ⟨by omega, by simp; omega, Or.inr (by simp; omega)⟩, ?_⟩
+          simp only; split_ifs <;> omega
 
 lemma broomGraph_connected {n : ℕ} (hn : 4 ≤ n) : (broomGraph n).Connected :=
   haveI : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
@@ -545,24 +544,24 @@ lemma lollipopGraph_dist_and_reach {n : ℕ} (hn : 4 ≤ n) :
     by_cases hu : u.val = n - 1
     · rw [if_pos hu] at hpos
       by_cases hv0 : v.val = 0
-      · refine ⟨⟨0, by omega⟩, Or.inr (Or.inl ⟨hu, Or.inl rfl, fun h => by have := congrArg Fin.val h; dsimp at this; omega⟩), ?_⟩
-        dsimp only; split_ifs at hpos ⊢ <;> omega
-      · refine ⟨⟨1, by omega⟩, Or.inr (Or.inl ⟨hu, Or.inr rfl, fun h => by have := congrArg Fin.val h; dsimp at this; omega⟩), ?_⟩
-        dsimp only; split_ifs at hpos ⊢ <;> omega
+      · refine ⟨⟨0, by omega⟩, Or.inr (Or.inl ⟨hu, Or.inl rfl, fun h => by have := congrArg Fin.val h; simp at this; omega⟩), ?_⟩
+        simp only; split_ifs at hpos ⊢ <;> omega
+      · refine ⟨⟨1, by omega⟩, Or.inr (Or.inl ⟨hu, Or.inr rfl, fun h => by have := congrArg Fin.val h; simp at this; omega⟩), ?_⟩
+        simp only; split_ifs at hpos ⊢ <;> omega
     · rw [if_neg hu] at hpos
       by_cases hv : v.val = n - 1
       · rw [if_pos hv] at hpos
         by_cases hu01 : u.val = 0 ∨ u.val = 1
-        · refine ⟨⟨n - 1, by omega⟩, Or.inr (Or.inr ⟨rfl, hu01, fun h => by have := congrArg Fin.val h; dsimp at this; omega⟩), ?_⟩
-          dsimp only; split_ifs at hpos ⊢ <;> omega
-        · refine ⟨⟨u.val - 1, by omega⟩, Or.inl ⟨by dsimp; omega, by dsimp; omega, Or.inr (by dsimp; omega)⟩, ?_⟩
-          dsimp only; split_ifs at hpos ⊢ <;> omega
+        · refine ⟨⟨n - 1, by omega⟩, Or.inr (Or.inr ⟨rfl, hu01, fun h => by have := congrArg Fin.val h; simp at this; omega⟩), ?_⟩
+          simp only; split_ifs at hpos ⊢ <;> omega
+        · refine ⟨⟨u.val - 1, by omega⟩, Or.inl ⟨by omega, by simp; omega, Or.inr (by simp; omega)⟩, ?_⟩
+          simp only; split_ifs at hpos ⊢ <;> omega
       · rw [if_neg hv] at hpos
         by_cases hlt : u.val < v.val
-        · refine ⟨⟨u.val + 1, by omega⟩, Or.inl ⟨by dsimp; omega, by dsimp; omega, Or.inl rfl⟩, ?_⟩
-          dsimp only; split_ifs <;> omega
-        · refine ⟨⟨u.val - 1, by omega⟩, Or.inl ⟨by dsimp; omega, by dsimp; omega, Or.inr (by dsimp; omega)⟩, ?_⟩
-          dsimp only; split_ifs <;> omega
+        · refine ⟨⟨u.val + 1, by omega⟩, Or.inl ⟨by omega, by simp; omega, Or.inl rfl⟩, ?_⟩
+          simp only; split_ifs <;> omega
+        · refine ⟨⟨u.val - 1, by omega⟩, Or.inl ⟨by omega, by simp; omega, Or.inr (by simp; omega)⟩, ?_⟩
+          simp only; split_ifs <;> omega
 
 lemma lollipopGraph_connected {n : ℕ} (hn : 4 ≤ n) : (lollipopGraph n).Connected :=
   haveI : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
