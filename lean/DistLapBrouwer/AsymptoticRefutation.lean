@@ -72,7 +72,7 @@ lemma pathOuterEmb_injective {n m : ℕ} (hm : 2 * m ≤ n) :
   have hval := congrArg Fin.val hab
   unfold pathOuterEmb at hval
   apply Fin.ext
-  split_ifs at hval <;> omega
+  split_ifs at hval <;> (dsimp only at hval; omega)
 
 /-- Exact closed-form sum of transmissions on the `2 * m` outermost vertices of `P_n`. -/
 lemma six_mul_sum_path_outer_tr {n m : ℕ} (hm : 2 * m ≤ n) :
@@ -266,7 +266,7 @@ lemma broomOuterEmb_injective {n m : ℕ} (hm2 : 2 ≤ m) (hmn : 2 * m ≤ n) :
   have hval := congrArg Fin.val hab
   unfold broomOuterEmb at hval
   apply Fin.ext
-  split_ifs at hval <;> omega
+  split_ifs at hval <;> (dsimp only at hval; omega)
 
 /-- Exact closed-form sum of transmissions of `broomGraph n` on `broomOuterEmb`. -/
 lemma six_mul_sum_broom_outer_tr {n m : ℕ} (hm2 : 2 ≤ m) (hmn : 2 * m ≤ n) :
@@ -325,7 +325,7 @@ lemma six_mul_sum_broom_outer_tr {n m : ℕ} (hm2 : 2 ≤ m) (hmn : 2 * m ≤ n)
           rw [dif_pos (by omega)]
           have heq : broomOuterEmb hm2 hmn ⟨k, by omega⟩ = ⟨k - 1, by omega⟩ := by
             unfold broomOuterEmb
-            simp only [Fin.val_mk]
+            dsimp only
             rw [dif_neg (by omega), dif_pos (by omega)]
           rw [heq]
           have hlt := two_mul_broomGraph_transmission_lt hn4 ⟨k - 1, by omega⟩ (by dsimp; omega)
@@ -348,7 +348,7 @@ lemma six_mul_sum_broom_outer_tr {n m : ℕ} (hm2 : 2 ≤ m) (hmn : 2 * m ≤ n)
         rw [dif_pos (by omega)]
         have heq : broomOuterEmb hm2 hmn ⟨k, by omega⟩ = ⟨n - 2 - (k - m), by omega⟩ := by
           unfold broomOuterEmb
-          simp only [Fin.val_mk]
+          dsimp only
           rw [dif_neg (by omega), dif_neg (by omega)]
         rw [heq]
         have hlt := two_mul_broomGraph_transmission_lt hn4
@@ -453,14 +453,14 @@ lemma sum_lollipop_outer_tr_add_two {n m : ℕ} (hm2 : 2 ≤ m) (hmn : 2 * m ≤
         · have heq : k = ⟨1, by omega⟩ := Fin.ext hk1
           have hne : k ≠ ⟨0, by omega⟩ := fun h => hk0 (congrArg Fin.val h)
           have h1m : k.val < m := by omega
-          rw [dif_neg hk0, dif_pos h1m, if_pos (Or.inl (by simp only [Fin.val_mk]; omega)),
+          rw [dif_neg hk0, dif_pos h1m, if_pos (Or.inl (by dsimp only; omega)),
             if_neg hne, if_pos heq, zero_add]
         · have hne0 : k ≠ ⟨0, by omega⟩ := fun h => hk0 (congrArg Fin.val h)
           have hne1 : k ≠ ⟨1, by omega⟩ := fun h => hk1 (congrArg Fin.val h)
           rw [if_neg hne0, if_neg hne1, add_zero]
           by_cases hkm : k.val < m
-          · rw [dif_neg hk0, dif_pos hkm, if_neg (by simp only [Fin.val_mk]; omega)]
-          · rw [dif_neg hk0, dif_neg hkm, if_neg (by simp only [Fin.val_mk]; omega)]
+          · rw [dif_neg hk0, dif_pos hkm, if_neg (by dsimp only; omega)]
+          · rw [dif_neg hk0, dif_neg hkm, if_neg (by dsimp only; omega)]
     simp_rw [hsep, Finset.sum_add_distrib, Finset.sum_ite_eq']
     simp
   rw [h2] at hsum
