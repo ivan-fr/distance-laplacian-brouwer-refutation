@@ -1,6 +1,11 @@
 # Infinite-Family Refutation and Cubic Divergence for the Distance Laplacian Analog of Brouwer's Conjecture
 
-**Author:** Ivan Besevic (Independent Researcher, ORCID: [0009-0004-4124-1465](https://orcid.org/0009-0004-4124-1465))
+[![CI](https://github.com/ivan-fr/distance-laplacian-brouwer-refutation/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/distance-laplacian-brouwer-refutation/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24984395.svg)](https://doi.org/10.5281/zenodo.24984395)
+[![Preprint PDF](https://img.shields.io/badge/Preprint-PDF-blue.svg)](paper/main.pdf)
+
+**Author:** Ivan Besevic (Independent Researcher, ORCID: [0009-0004-4124-1465](https://orcid.org/0009-0004-4124-1465))  
+**Archive & Preprint:** Zenodo [`10.5281/zenodo.24984395`](https://zenodo.org/records/24984395) (Concept DOI [`10.5281/zenodo.24984394`](https://doi.org/10.5281/zenodo.24984394)) | [paper/main.pdf](paper/main.pdf)  
 **Acknowledgments:** Google Gemini Neon
 
 ## Overview
