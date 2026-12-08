@@ -277,18 +277,18 @@ section BroomGraph
 def broomGraph (n : ℕ) : SimpleGraph (Fin n) where
   Adj i j :=
     (i.val < n - 1 ∧ j.val < n - 1 ∧ (i.val + 1 = j.val ∨ j.val + 1 = i.val)) ∨
-    (i.val = n - 1 ∧ j.val = 1) ∨
-    (j.val = n - 1 ∧ i.val = 1)
+    (i.val = n - 1 ∧ j.val = 1 ∧ i ≠ j) ∨
+    (j.val = n - 1 ∧ i.val = 1 ∧ i ≠ j)
   symm := ⟨fun _ _ h => by
-    rcases h with ⟨h1, h2, h3⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+    rcases h with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩
     · exact Or.inl ⟨h2, h1, h3.symm⟩
-    · exact Or.inr (Or.inr ⟨h1, h2⟩)
-    · exact Or.inr (Or.inl ⟨h1, h2⟩)⟩
+    · exact Or.inr (Or.inr ⟨h1, h2, h3.symm⟩)
+    · exact Or.inr (Or.inl ⟨h1, h2, h3.symm⟩)⟩
   loopless := ⟨fun i h => by
-    rcases h with ⟨h1, _, h3⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+    rcases h with ⟨_, _, h3⟩ | ⟨_, _, h3⟩ | ⟨_, _, h3⟩
     · omega
-    · omega
-    · omega⟩
+    · exact h3 rfl
+    · exact h3 rfl⟩
 
 /-- Closed-form distance formula for `broomGraph n`. -/
 def broomDistFun (n : ℕ) (u v : Fin n) : ℕ :=
@@ -312,7 +312,7 @@ lemma broomGraph_dist_and_reach {n : ℕ} (hn : 4 ≤ n) :
     split_ifs at h <;> omega
   · intro u v w huv
     change (u.val < n - 1 ∧ v.val < n - 1 ∧ (u.val + 1 = v.val ∨ v.val + 1 = u.val)) ∨
-      (u.val = n - 1 ∧ v.val = 1) ∨ (v.val = n - 1 ∧ u.val = 1) at huv
+      (u.val = n - 1 ∧ v.val = 1 ∧ u ≠ v) ∨ (v.val = n - 1 ∧ u.val = 1 ∧ u ≠ v) at huv
     unfold broomDistFun
     split_ifs <;> omega
   · intro u v hpos
@@ -321,25 +321,25 @@ lemma broomGraph_dist_and_reach {n : ℕ} (hn : 4 ≤ n) :
     unfold broomDistFun at hpos ⊢
     by_cases hu : u.val = n - 1
     · rw [if_pos hu] at hpos
-      refine ⟨⟨1, by omega⟩, Or.inr (Or.inl ⟨hu, rfl⟩), ?_⟩
+      refine ⟨⟨1, by omega⟩, Or.inr (Or.inl ⟨hu, rfl, fun h => by have := congrArg Fin.val h; dsimp at this; omega⟩), ?_⟩
       dsimp only
       split_ifs at hpos ⊢ <;> omega
     · rw [if_neg hu] at hpos
       by_cases hv : v.val = n - 1
       · rw [if_pos hv] at hpos
         by_cases hu1 : u.val = 1
-        · refine ⟨⟨n - 1, by omega⟩, Or.inr (Or.inr ⟨rfl, hu1⟩), ?_⟩
+        · refine ⟨⟨n - 1, by omega⟩, Or.inr (Or.inr ⟨rfl, hu1, fun h => by have := congrArg Fin.val h; dsimp at this; omega⟩), ?_⟩
           dsimp only; split_ifs at hpos ⊢ <;> omega
         · by_cases hu0 : u.val = 0
-          · refine ⟨⟨1, by omega⟩, Or.inl ⟨by omega, by omega, Or.inl (by dsimp; omega)⟩, ?_⟩
+          · refine ⟨⟨1, by omega⟩, Or.inl ⟨by dsimp; omega, by dsimp; omega, Or.inl (by dsimp; omega)⟩, ?_⟩
             dsimp only; split_ifs at hpos ⊢ <;> omega
-          · refine ⟨⟨u.val - 1, by omega⟩, Or.inl ⟨by omega, by omega, Or.inr (by dsimp; omega)⟩, ?_⟩
+          · refine ⟨⟨u.val - 1, by omega⟩, Or.inl ⟨by dsimp; omega, by dsimp; omega, Or.inr (by dsimp; omega)⟩, ?_⟩
             dsimp only; split_ifs at hpos ⊢ <;> omega
       · rw [if_neg hv] at hpos
         by_cases hlt : u.val < v.val
-        · refine ⟨⟨u.val + 1, by omega⟩, Or.inl ⟨by omega, by omega, Or.inl rfl⟩, ?_⟩
+        · refine ⟨⟨u.val + 1, by omega⟩, Or.inl ⟨by dsimp; omega, by dsimp; omega, Or.inl rfl⟩, ?_⟩
           dsimp only; split_ifs <;> omega
-        · refine ⟨⟨u.val - 1, by omega⟩, Or.inl ⟨by omega, by omega, Or.inr (by dsimp; omega)⟩, ?_⟩
+        · refine ⟨⟨u.val - 1, by omega⟩, Or.inl ⟨by dsimp; omega, by dsimp; omega, Or.inr (by dsimp; omega)⟩, ?_⟩
           dsimp only; split_ifs <;> omega
 
 lemma broomGraph_connected {n : ℕ} (hn : 4 ≤ n) : (broomGraph n).Connected :=
@@ -361,7 +361,7 @@ lemma broomGraph_exists_three_neighbors {n : ℕ} (hn : 4 ≤ n) :
   · intro h; have := congrArg Fin.val h; dsimp at this; omega
   · exact Or.inl ⟨by dsimp; omega, by dsimp; omega, Or.inr rfl⟩
   · exact Or.inl ⟨by dsimp; omega, by dsimp; omega, Or.inl rfl⟩
-  · exact Or.inr (Or.inr ⟨rfl, rfl⟩)
+  · exact Or.inr (Or.inr ⟨rfl, rfl, fun h => by have := congrArg Fin.val h; dsimp at this; omega⟩)
 
 /-- Exact transmissions of vertices of `broomGraph n` (`n ≥ 4`). -/
 lemma two_mul_broomGraph_transmission_last {n : ℕ} (hn : 4 ≤ n) :
@@ -407,7 +407,7 @@ lemma two_mul_broomGraph_transmission_lt {n : ℕ} (hn : 4 ≤ n) (i : Fin n) (h
   have hmain : ∑ j ∈ Finset.range (n - 1),
       (if j = n - 1 then (if i.val = 0 then 2 else i.val) else Int.natAbs ((i.val : ℤ) - j)) =
       ∑ j : Fin (n - 1), Int.natAbs ((i.val : ℤ) - j.val) := by
-    rw [Fin.sum_univ_eq_sum_range]
+    rw [Fin.sum_univ_eq_sum_range (fun j => Int.natAbs ((i.val : ℤ) - j)) (n - 1)]
     refine Finset.sum_congr rfl fun j hj => ?_
     have := Finset.mem_range.mp hj
     rw [if_neg (by omega)]
@@ -426,8 +426,8 @@ lemma six_mul_broomGraph_wienerIndex {n : ℕ} (hn : 4 ≤ n) :
     simpa [show n - 2 + 1 = n - 1 by omega] using two_dvd_mul_succ (n - 2)
   have htwice : 2 * twiceWienerIndex (broomGraph n) =
       2 * twiceWienerIndex (pathGraph (n - 1)) + 4 * ((n - 2) * (n - 1) / 2 + 2) := by
-    unfold twiceWienerIndex
-    rw [Finset.mul_sum]
+    rw [show twiceWienerIndex (broomGraph n) = ∑ v : Fin n, transmission (broomGraph n) v from rfl,
+      Finset.mul_sum]
     have hsplit : ∑ v : Fin n, 2 * transmission (broomGraph n) v =
         (∑ v ∈ Finset.range (n - 1), (v * (v + 1) + (n - 2 - v) * (n - 1 - v) +
           2 * (if v = 0 then 2 else v))) + ((n - 2) * (n - 1) + 4) := by
@@ -499,18 +499,18 @@ plus vertex `n - 1` adjacent to both `0` and `1`, forming a triangle `{0, 1, n -
 def lollipopGraph (n : ℕ) : SimpleGraph (Fin n) where
   Adj i j :=
     (i.val < n - 1 ∧ j.val < n - 1 ∧ (i.val + 1 = j.val ∨ j.val + 1 = i.val)) ∨
-    (i.val = n - 1 ∧ (j.val = 0 ∨ j.val = 1)) ∨
-    (j.val = n - 1 ∧ (i.val = 0 ∨ i.val = 1))
+    (i.val = n - 1 ∧ (j.val = 0 ∨ j.val = 1) ∧ i ≠ j) ∨
+    (j.val = n - 1 ∧ (i.val = 0 ∨ i.val = 1) ∧ i ≠ j)
   symm := ⟨fun _ _ h => by
-    rcases h with ⟨h1, h2, h3⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+    rcases h with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩
     · exact Or.inl ⟨h2, h1, h3.symm⟩
-    · exact Or.inr (Or.inr ⟨h1, h2⟩)
-    · exact Or.inr (Or.inl ⟨h1, h2⟩)⟩
+    · exact Or.inr (Or.inr ⟨h1, h2, h3.symm⟩)
+    · exact Or.inr (Or.inl ⟨h1, h2, h3.symm⟩)⟩
   loopless := ⟨fun i h => by
-    rcases h with ⟨h1, _, h3⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+    rcases h with ⟨_, _, h3⟩ | ⟨_, _, h3⟩ | ⟨_, _, h3⟩
     · omega
-    · omega
-    · omega⟩
+    · exact h3 rfl
+    · exact h3 rfl⟩
 
 /-- Closed-form distance formula for `lollipopGraph n`. -/
 def lollipopDistFun (n : ℕ) (u v : Fin n) : ℕ :=
@@ -534,8 +534,8 @@ lemma lollipopGraph_dist_and_reach {n : ℕ} (hn : 4 ≤ n) :
     split_ifs at h <;> omega
   · intro u v w huv
     change (u.val < n - 1 ∧ v.val < n - 1 ∧ (u.val + 1 = v.val ∨ v.val + 1 = u.val)) ∨
-      (u.val = n - 1 ∧ (v.val = 0 ∨ v.val = 1)) ∨
-      (v.val = n - 1 ∧ (u.val = 0 ∨ u.val = 1)) at huv
+      (u.val = n - 1 ∧ (v.val = 0 ∨ v.val = 1) ∧ u ≠ v) ∨
+      (v.val = n - 1 ∧ (u.val = 0 ∨ u.val = 1) ∧ u ≠ v) at huv
     unfold lollipopDistFun
     split_ifs <;> omega
   · intro u v hpos
@@ -545,23 +545,23 @@ lemma lollipopGraph_dist_and_reach {n : ℕ} (hn : 4 ≤ n) :
     by_cases hu : u.val = n - 1
     · rw [if_pos hu] at hpos
       by_cases hv0 : v.val = 0
-      · refine ⟨⟨0, by omega⟩, Or.inr (Or.inl ⟨hu, Or.inl rfl⟩), ?_⟩
+      · refine ⟨⟨0, by omega⟩, Or.inr (Or.inl ⟨hu, Or.inl rfl, fun h => by have := congrArg Fin.val h; dsimp at this; omega⟩), ?_⟩
         dsimp only; split_ifs at hpos ⊢ <;> omega
-      · refine ⟨⟨1, by omega⟩, Or.inr (Or.inl ⟨hu, Or.inr rfl⟩), ?_⟩
+      · refine ⟨⟨1, by omega⟩, Or.inr (Or.inl ⟨hu, Or.inr rfl, fun h => by have := congrArg Fin.val h; dsimp at this; omega⟩), ?_⟩
         dsimp only; split_ifs at hpos ⊢ <;> omega
     · rw [if_neg hu] at hpos
       by_cases hv : v.val = n - 1
       · rw [if_pos hv] at hpos
         by_cases hu01 : u.val = 0 ∨ u.val = 1
-        · refine ⟨⟨n - 1, by omega⟩, Or.inr (Or.inr ⟨rfl, hu01⟩), ?_⟩
+        · refine ⟨⟨n - 1, by omega⟩, Or.inr (Or.inr ⟨rfl, hu01, fun h => by have := congrArg Fin.val h; dsimp at this; omega⟩), ?_⟩
           dsimp only; split_ifs at hpos ⊢ <;> omega
-        · refine ⟨⟨u.val - 1, by omega⟩, Or.inl ⟨by omega, by omega, Or.inr (by dsimp; omega)⟩, ?_⟩
+        · refine ⟨⟨u.val - 1, by omega⟩, Or.inl ⟨by dsimp; omega, by dsimp; omega, Or.inr (by dsimp; omega)⟩, ?_⟩
           dsimp only; split_ifs at hpos ⊢ <;> omega
       · rw [if_neg hv] at hpos
         by_cases hlt : u.val < v.val
-        · refine ⟨⟨u.val + 1, by omega⟩, Or.inl ⟨by omega, by omega, Or.inl rfl⟩, ?_⟩
+        · refine ⟨⟨u.val + 1, by omega⟩, Or.inl ⟨by dsimp; omega, by dsimp; omega, Or.inl rfl⟩, ?_⟩
           dsimp only; split_ifs <;> omega
-        · refine ⟨⟨u.val - 1, by omega⟩, Or.inl ⟨by omega, by omega, Or.inr (by dsimp; omega)⟩, ?_⟩
+        · refine ⟨⟨u.val - 1, by omega⟩, Or.inl ⟨by dsimp; omega, by dsimp; omega, Or.inr (by dsimp; omega)⟩, ?_⟩
           dsimp only; split_ifs <;> omega
 
 lemma lollipopGraph_connected {n : ℕ} (hn : 4 ≤ n) : (lollipopGraph n).Connected :=
@@ -579,8 +579,8 @@ lemma lollipopGraph_has_triangle {n : ℕ} (hn : 4 ≤ n) :
       (lollipopGraph n).Adj c a := by
   refine ⟨⟨0, by omega⟩, ⟨1, by omega⟩, ⟨n - 1, by omega⟩, ?_, ?_, ?_⟩
   · exact Or.inl ⟨by dsimp; omega, by dsimp; omega, Or.inl rfl⟩
-  · exact Or.inr (Or.inr ⟨rfl, Or.inr rfl⟩)
-  · exact Or.inr (Or.inl ⟨rfl, Or.inl rfl⟩)
+  · exact Or.inr (Or.inr ⟨rfl, Or.inr rfl, fun h => by have := congrArg Fin.val h; dsimp at this; omega⟩)
+  · exact Or.inr (Or.inl ⟨rfl, Or.inl rfl, fun h => by have := congrArg Fin.val h; dsimp at this; omega⟩)
 
 /-- Exact comparison between `lollipopGraph n` and `broomGraph n` transmissions. -/
 lemma lollipopGraph_transmission_eq {n : ℕ} (hn : 4 ≤ n) (v : Fin n) :
