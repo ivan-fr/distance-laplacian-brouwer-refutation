@@ -331,7 +331,7 @@ lemma broomGraph_dist_and_reach {n : ℕ} (hn : 4 ≤ n) :
           simp only; split_ifs at hpos ⊢ <;> omega
         · by_cases hu0 : u.val = 0
           · refine ⟨⟨1, by omega⟩, Or.inl ⟨by omega, by simp; omega, Or.inl (by simp; omega)⟩, ?_⟩
-            simp only; split_ifs at hpos ⊢ <;> omega
+            simp [hu, hv, hu0, show (1 : ℕ) ≠ n - 1 by omega]
           · refine ⟨⟨u.val - 1, by omega⟩, Or.inl ⟨by omega, by simp; omega, Or.inr (by simp; omega)⟩, ?_⟩
             simp only; split_ifs at hpos ⊢ <;> omega
       · rw [if_neg hv] at hpos
